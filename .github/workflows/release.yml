@@ -66,7 +66,7 @@ jobs:
           cp build/app/outputs/flutter-apk/app-release.apk "PortScan-${VERSION}-android.apk"
 
       - name: Upload
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: android-apk
           path: PortScan-*-android.apk
@@ -96,7 +96,7 @@ jobs:
           zip -r "../../PortScan-${VERSION}-web.zip" .
 
       - name: Upload
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: web
           path: PortScan-*-web.zip
@@ -135,7 +135,7 @@ jobs:
           tar -czf "PortScan-${VERSION}-linux-x64.tar.gz" -C dist PortScan
 
       - name: Upload
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: linux
           path: PortScan-*-linux-x64.tar.gz
@@ -166,7 +166,7 @@ jobs:
             -DestinationPath "PortScan-$version-windows-x64.zip" -Force
 
       - name: Upload
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: windows
           path: PortScan-*-windows-x64.zip
@@ -197,7 +197,7 @@ jobs:
           ditto -c -k --sequesterRsrc --keepParent "$APP" "PortScan-${VERSION}-macos-arm64.zip"
 
       - name: Upload
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: macos
           path: PortScan-*-macos-arm64.zip
@@ -228,7 +228,7 @@ jobs:
           ditto -c -k --sequesterRsrc --keepParent "$APP" "PortScan-${VERSION}-ios-unsigned.zip"
 
       - name: Upload
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: ios
           path: PortScan-*-ios-unsigned.zip
