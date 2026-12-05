@@ -1,7 +1,7 @@
 name: portscan
 description: "PortScan · 跨平台端口扫描器（TCP / UDP / URL 探测）"
 publish_to: 'none'
-version: 1.0.0+1
+version: 1.0.1+2
 
 environment:
   sdk: ^3.14.2

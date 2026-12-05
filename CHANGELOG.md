@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-05
+
+### Changed
+
+- Replaced the default Flutter launcher icon with PortScan's in-app
+  `Icons.radar_rounded` mark on a `AppTheme.seed` background for Android APKs.
+- Added a reproducible `assets/icon/app_icon.png` source asset.
+
 ## [1.0.0] - 2026-12-05
 
 ### Added
@@ -30,5 +38,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - iOS artifacts are unsigned; macOS artifacts are universal (Intel + Apple
   Silicon) and ad-hoc signed, so Gatekeeper may warn on first launch.
 
-[Unreleased]: https://github.com/DGxg9420/portscan/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/DGxg9420/portscan/compare/v1.0.1...HEAD
+[1.0.1]: https://github.com/DGxg9420/portscan/releases/tag/v1.0.1
 [1.0.0]: https://github.com/DGxg9420/portscan/releases/tag/v1.0.0
