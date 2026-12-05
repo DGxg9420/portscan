@@ -37,6 +37,8 @@ class ScanConfig {
   factory ScanConfig.defaults() {
     const preset = ScanPreset.balanced;
     return ScanConfig(
+      // Browsers cannot open raw sockets, so the web build starts in URL mode.
+      mode: PlatformProfile.isWeb ? ScanMode.url : ScanMode.tcp,
       concurrency: PlatformProfile.isMobile
           ? preset.mobileConcurrency
           : preset.desktopConcurrency,
