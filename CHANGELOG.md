@@ -27,8 +27,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 - Web builds can only probe HTTP(S) URLs because browsers cannot open raw sockets.
 - Android and iOS builds apply mobile-friendly concurrency/timeout limits.
-- iOS artifacts are unsigned; macOS artifacts are ad-hoc signed and may show a
-  Gatekeeper warning on first launch.
+- iOS artifacts are unsigned; macOS artifacts are universal (Intel + Apple
+  Silicon) and ad-hoc signed, so Gatekeeper may warn on first launch.
 
 [Unreleased]: https://github.com/DGxg9420/portscan/compare/v1.0.0...HEAD
 [1.0.0]: https://github.com/DGxg9420/portscan/releases/tag/v1.0.0

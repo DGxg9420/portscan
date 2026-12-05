@@ -73,7 +73,7 @@ SYN 半开扫描不在 v1.0 范围内：它需要原始套接字与管理员权�
 | 文件 | 平台 | 说明 |
 | --- | --- | --- |
 | `PortScan-<version>-windows-x64.zip` | Windows 10/11 x64 | 解压后运行 `PortScan.exe` |
-| `PortScan-<version>-macos-arm64.zip` | macOS (Apple Silicon) | 解压后拖入“应用程序” |
+| `PortScan-<version>-macos-universal.zip` | macOS (Intel / Apple Silicon) | 解压后拖入“应用程序” |
 | `PortScan-<version>-linux-x64.tar.gz` | Linux x64 | 解压后运行 `PortScan` |
 | `PortScan-<version>-android.apk` | Android 6.0+ | 允许“安装未知来源应用”后安装 |
 | `PortScan-<version>-ios-unsigned.zip` | iOS | **未签名**，需自行用 Xcode 重签 |
