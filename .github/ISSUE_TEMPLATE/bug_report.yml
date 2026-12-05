@@ -1,0 +1,67 @@
+name: Bug report
+description: 报告一个可复现的问题 / Report a reproducible bug
+title: '[Bug] '
+labels: ['bug', 'needs triage']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢反馈！请先搜索已有 Issue，并确认你没有扫描未授权的目标。
+        Thanks for the report! Please search existing issues first.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: 问题描述 / What happened
+      description: 清楚描述实际行为与预期行为。
+      placeholder: 扫描 UDP 53 端口时……
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤 / Steps to reproduce
+      placeholder: |
+        1. 打开应用
+        2. 选择 …
+        3. 点击 …
+    validations:
+      required: true
+  - type: dropdown
+    id: platform
+    attributes:
+      label: 平台 / Platform
+      options:
+        - Windows
+        - macOS
+        - Linux
+        - Android
+        - iOS
+        - Web
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: 版本 / Version
+      description: 应用版本或 commit SHA
+      placeholder: 1.0.0
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: 日志或截图 / Logs or screenshots
+      description: 请移除敏感信息（公网 IP、内部域名、令牌等）。
+      render: shell
+    validations:
+      required: false
+  - type: checkboxes
+    id: confirmation
+    attributes:
+      label: 确认 / Confirmation
+      options:
+        - label: 我已搜索过现有 Issue。
+          required: true
+        - label: 我是在自己拥有或已获授权的目标上复现的。
+          required: true

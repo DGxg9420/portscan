@@ -1,0 +1,262 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  FLUTTER_VERSION: '3.50.2'
+
+jobs:
+  verify:
+    name: Analyze & test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+
+      - name: Verify
+        run: |
+          flutter pub get
+          dart format --output=none --set-exit-if-changed lib test
+          flutter analyze
+          flutter test
+
+  android:
+    name: Android APK
+    needs: verify
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+
+      - name: Build APK
+        run: |
+          flutter pub get
+          flutter build apk --release
+          VERSION="${GITHUB_REF_NAME#v}"
+          cp build/app/outputs/flutter-apk/app-release.apk "PortScan-${VERSION}-android.apk"
+
+      - name: Upload
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-apk
+          path: PortScan-*-android.apk
+          if-no-files-found: error
+
+  web:
+    name: Web
+    needs: verify
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+
+      - name: Build web
+        run: |
+          flutter pub get
+          flutter build web --release
+          VERSION="${GITHUB_REF_NAME#v}"
+          cd build/web
+          zip -r "../../PortScan-${VERSION}-web.zip" .
+
+      - name: Upload
+        uses: actions/upload-artifact@v4
+        with:
+          name: web
+          path: PortScan-*-web.zip
+          if-no-files-found: error
+
+  linux:
+    name: Linux
+    needs: verify
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Linux desktop dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            clang cmake ninja-build pkg-config \
+            libgtk-3-dev libblkid-dev liblzma-dev libsecret-1-dev
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+
+      - name: Build Linux bundle
+        run: |
+          flutter pub get
+          flutter build linux --release
+          VERSION="${GITHUB_REF_NAME#v}"
+          mkdir -p dist/PortScan
+          cp -a build/linux/x64/release/bundle/. dist/PortScan/
+          mv dist/PortScan/portscan dist/PortScan/PortScan
+          tar -czf "PortScan-${VERSION}-linux-x64.tar.gz" -C dist PortScan
+
+      - name: Upload
+        uses: actions/upload-artifact@v4
+        with:
+          name: linux
+          path: PortScan-*-linux-x64.tar.gz
+          if-no-files-found: error
+
+  windows:
+    name: Windows
+    needs: verify
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+
+      - name: Build Windows bundle
+        shell: pwsh
+        run: |
+          flutter pub get
+          flutter build windows --release
+          $version = $env:GITHUB_REF_NAME.TrimStart('v')
+          Compress-Archive -Path build/windows/x64/runner/Release/* `
+            -DestinationPath "PortScan-$version-windows-x64.zip" -Force
+
+      - name: Upload
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: PortScan-*-windows-x64.zip
+          if-no-files-found: error
+
+  macos:
+    name: macOS
+    needs: verify
+    runs-on: macos-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+
+      - name: Build macOS app
+        run: |
+          flutter pub get
+          flutter build macos --release
+          VERSION="${GITHUB_REF_NAME#v}"
+          APP=$(find build/macos/Build/Products/Release -maxdepth 1 -name '*.app' | head -n 1)
+          echo "Packaging $APP"
+          ditto -c -k --sequesterRsrc --keepParent "$APP" "PortScan-${VERSION}-macos-arm64.zip"
+
+      - name: Upload
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos
+          path: PortScan-*-macos-arm64.zip
+          if-no-files-found: error
+
+  ios:
+    name: iOS (unsigned)
+    needs: verify
+    runs-on: macos-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+
+      - name: Build unsigned iOS app
+        run: |
+          flutter pub get
+          flutter build ios --release --no-codesign
+          VERSION="${GITHUB_REF_NAME#v}"
+          APP=$(find build/ios/iphoneos -maxdepth 1 -name '*.app' | head -n 1)
+          echo "Packaging $APP"
+          ditto -c -k --sequesterRsrc --keepParent "$APP" "PortScan-${VERSION}-ios-unsigned.zip"
+
+      - name: Upload
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios
+          path: PortScan-*-ios-unsigned.zip
+          if-no-files-found: error
+
+  release:
+    name: Publish release
+    needs: [android, web, linux, windows, macos, ios]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download all artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: release
+          merge-multiple: true
+
+      - name: Generate checksums
+        working-directory: release
+        run: |
+          sha256sum PortScan-* > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: PortScan ${{ github.ref_name }}
+          generate_release_notes: true
+          fail_on_unmatched_files: true
+          files: |
+            release/PortScan-*
+            release/SHA256SUMS.txt

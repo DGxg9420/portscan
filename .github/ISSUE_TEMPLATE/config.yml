@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 安全问题 / Security report
+    url: https://github.com/DGxg9420/portscan/security/advisories/new
+    about: 请勿公开披露安全漏洞，使用 GitHub 私密报告。
+  - name: 使用问题 / Questions
+    url: https://github.com/DGxg9420/portscan/discussions
+    about: 一般使用与构建问题请先查阅 README 与 Discussions。
