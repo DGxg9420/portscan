@@ -2,10 +2,12 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:portscan/core/models/scan_config.dart';
+import 'package:portscan/core/models/scan_event.dart';
 import 'package:portscan/core/models/scan_result.dart';
 import 'package:portscan/core/scanners/io/tcp_scanner.dart';
 import 'package:portscan/core/scanners/io/udp_scanner.dart';
 import 'package:portscan/core/scanners/io/url_prober.dart';
+import 'package:portscan/core/scanners/scan_runner.dart';
 
 void main() {
   group('TcpScanner', () {
@@ -133,5 +135,41 @@ void main() {
       prober.close();
       await server.close(force: true);
     });
+  });
+
+  group('IoScanRunner', () {
+    test(
+      'runs a scan in an isolate and streams progress and results',
+      () async {
+        final server = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
+        final subscription = server.listen((socket) => socket.destroy());
+        final config = ScanConfig(
+          target: '127.0.0.1',
+          portsExpression: '${server.port}',
+          concurrency: 1,
+          timeoutMs: 3000,
+          retries: 0,
+        );
+        final runner = createScanRunner();
+
+        final events = await runner
+            .scan(config)
+            .toList()
+            .timeout(const Duration(seconds: 20));
+
+        final started = events.whereType<ScanStartedEvent>().single;
+        expect(started.total, 1);
+        final result = events.whereType<ScanResultEvent>().single.result;
+        expect(result.status, PortStatus.open);
+        final finished = events.whereType<ScanFinishedEvent>().single;
+        expect(finished.summary.total, 1);
+        expect(finished.summary.open, 1);
+        expect(finished.summary.cancelled, isFalse);
+
+        runner.dispose();
+        await subscription.cancel();
+        await server.close();
+      },
+    );
   });
 }
